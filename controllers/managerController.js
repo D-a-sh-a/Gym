@@ -748,7 +748,7 @@ exports.updateTrainer = async (req, res) => {
     }
 
     await connection.commit();
-    res.redirect('/manager/trainers'); 
+    res.redirect('/manager/trainers');
 
     if (basGuid) {
       let photoBase64 = null;
@@ -906,6 +906,7 @@ exports.getReportsPage = async (req, res) => {
       LEFT JOIN bookings b 
         ON t.id = b.trainer_id 
         AND DATE(b.start_time) BETWEEN ? AND ?
+        WHERE t.is_active = 1
       GROUP BY t.id, t.full_name
       ORDER BY attended_count DESC
     `, [startDate, endDate]);

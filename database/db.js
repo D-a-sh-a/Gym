@@ -5,7 +5,7 @@ const pool = mysql.createPool({
   port: process.env.MYSQLPORT || process.env.DB_PORT || 3306,
   user: process.env.MYSQLUSER || process.env.DB_USER || 'root',
   password: process.env.MYSQLPASSWORD || process.env.DB_PASSWORD || '',
-  database: process.env.MYSQLDATABASE || process.env.DB_NAME || 'gym_db',
+  database: process.env.MYSQLDATABASE || process.env.DB_NAME || 'gym',
   waitForConnections: true,
   connectionLimit: 10
 });
