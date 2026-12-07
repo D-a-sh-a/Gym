@@ -18,8 +18,11 @@
       </div>
       <div class="col-md-7 d-flex gap-2 justify-content-end">
         <div class="position-relative" style="min-width: 260px;">
-          <input type="text" id="trainerSearchInput" class="form-control" value="{{selectedTrainerName}}"
+          <input type="text" id="trainerSearchInput" class="form-control pe-5" value="{{selectedTrainerName}}"
             placeholder="🔍 Пошук тренера за ПІБ..." autocomplete="off">
+          <button type="button" id="clearTrainerBtn"
+            class="btn-close position-absolute top-50 end-0 translate-middle-y me-2 {{#unless selectedTrainerName}}d-none{{/unless}}"
+            style="font-size: 0.75rem;" aria-label="Очистити"></button>
           <div id="trainerSearchResults" class="list-group position-absolute w-100 shadow-sm"
             style="z-index: 1060; max-height: 220px; overflow-y: auto; display: none;"></div>
         </div>
@@ -168,10 +171,16 @@
   </div>
 
   <script>
-
     const trInput = document.getElementById('trainerSearchInput');
     const trResults = document.getElementById('trainerSearchResults');
+    const clearTrBtn = document.getElementById('clearTrainerBtn');
+    const selectedId = "{{selectedTrainerId}}";
     let trTimeout;
+
+    function toggleClearTrainerBtn() {
+      if (!clearTrBtn || !trInput) return;
+      clearTrBtn.classList.toggle('d-none', trInput.value.trim() === '');
+    }
 
     async function loadTrainers(q) {
       const res = await fetch(`/api/manager/trainers/search?q=${encodeURIComponent(q)}`);
@@ -193,19 +202,35 @@
     }
 
     if (trInput) {
+      toggleClearTrainerBtn();
+
       trInput.addEventListener('focus', () => loadTrainers(trInput.value.trim()));
       trInput.addEventListener('input', () => {
+        toggleClearTrainerBtn();
         clearTimeout(trTimeout);
         trTimeout = setTimeout(() => loadTrainers(trInput.value.trim()), 200);
       });
+
+      if (clearTrBtn) {
+        clearTrBtn.addEventListener('click', () => {
+          if (selectedId) {
+            window.location.href = '/manager/dashboard';
+          } else {
+            trInput.value = '';
+            toggleClearTrainerBtn();
+            trInput.focus();
+            loadTrainers('');
+          }
+        });
+      }
+
       document.addEventListener('click', (e) => {
-        if (!trInput.contains(e.target) && !trResults.contains(e.target)) {
+        if (!trInput.contains(e.target) && !trResults.contains(e.target) && (!clearTrBtn || !clearTrBtn.contains(e.target))) {
           trResults.style.display = 'none';
         }
       });
     }
 
-    const selectedId = "{{selectedTrainerId}}";
     if (selectedId) {
       const selectEl = document.querySelector(`select[name="trainer_id"] option[value="${selectedId}"]`);
       if (selectEl) selectEl.selected = true;
@@ -214,7 +239,7 @@
     document.addEventListener('DOMContentLoaded', function () {
       var calendarEl = document.getElementById('calendar');
       if (calendarEl) {
-        var myEvents = JSON.parse(calendarEl.dataset.events || '[]');;
+        var myEvents = JSON.parse(calendarEl.dataset.events || '[]');
         var calendar = new FullCalendar.Calendar(calendarEl, {
           initialView: 'timeGridWeek',
           businessHours: [
@@ -360,12 +385,13 @@
           resultsBox.style.display = 'none';
         });
       }
+
       function updateTimeOptionsByDate(dateInput, timeSelect) {
         if (!dateInput.value) return;
         const day = new Date(`${dateInput.value}T12:00:00`).getDay();
 
         let startHour = 8, endHour = 21;
-        if (day === 6) { startHour = 9; endHour = 20; } 
+        if (day === 6) { startHour = 9; endHour = 20; }
         if (day === 0) { startHour = 10; endHour = 17; }
 
         const currentVal = timeSelect.value;
