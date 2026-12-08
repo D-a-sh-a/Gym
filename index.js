@@ -75,6 +75,12 @@ app.get('/trainer/image/:id', async (req, res) => {
     try {
         const [rows] = await db.query('SELECT photo FROM trainers WHERE id = ?', [req.params.id]);
         if (rows.length > 0 && rows[0].photo) {
+            res.set({
+                'Content-Type': 'image/jpeg',
+                'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+                'Pragma': 'no-cache',
+                'Expires': '0'
+            });
             res.end(rows[0].photo); 
         } else {
             res.status(404).send('Not found');
