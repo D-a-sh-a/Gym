@@ -711,12 +711,17 @@ exports.cancelBooking = async (req, res) => {
 };
 exports.getTrainersPage = async (req, res) => {
   try {
-    const [trainers] = await db.query("SELECT * FROM trainers ORDER BY full_name");
+    const [trainers] = await db.query(
+      "SELECT * FROM trainers WHERE is_active = 1 ORDER BY full_name"
+    );
     res.render('manager_trainers', {
       user: req.session.user,
       trainers
     });
-  } catch (e) { console.error(e); res.send("Error loading trainers"); }
+  } catch (e) {
+    console.error(e);
+    res.send("Error loading trainers");
+  }
 };
 
 exports.updateTrainer = async (req, res) => {
