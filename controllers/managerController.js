@@ -614,6 +614,7 @@ exports.attendBooking = async (req, res) => {
 
     const booking = rows[0];
     let needBasSale = false;
+    let basActionType = 'both';
 
     if (booking.payment_status === 'unpaid') {
       if (payment_method === 'balance') {
@@ -629,16 +630,20 @@ exports.attendBooking = async (req, res) => {
           "UPDATE bookings SET status = 'attended', payment_status = 'paid_from_balance' WHERE id = ?",
           [booking_id]
         );
+        needBasSale = true;
+        basActionType = 'sale_only';
       } else {
         await connection.query(
           "UPDATE bookings SET status = 'attended', payment_status = 'paid_at_desk' WHERE id = ?",
           [booking_id]
         );
         needBasSale = true;
+        basActionType = 'both';
       }
     } else {
       await connection.query("UPDATE bookings SET status = 'attended' WHERE id = ?", [booking_id]);
     }
+
     await recordClientVisit(connection, booking.client_id);
 
     await connection.commit();
@@ -646,6 +651,7 @@ exports.attendBooking = async (req, res) => {
 
     if (needBasSale && booking.client_guid) {
       axios.post('https://operation-profound-anew.ngrok-free.dev/base/hs/sync/sale', {
+        action_type: basActionType,
         client_guid: booking.client_guid,
         service_guid: booking.service_guid,
         service_title: booking.service_title,
