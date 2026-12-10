@@ -889,6 +889,8 @@ exports.getReportsPage = async (req, res) => {
     const [[bookingFinance]] = await db.query(`
       SELECT
         COALESCE(SUM(p.cost), 0) AS total_sum,
+        COALESCE(SUM(CASE WHEN b.payment_status != 'paid_from_balance' THEN p.cost ELSE 0 END), 0) AS desk_sum,
+        COALESCE(SUM(CASE WHEN b.payment_status = 'paid_from_balance' THEN p.cost ELSE 0 END), 0) AS balance_sum,
         COUNT(b.id) AS total_count
       FROM bookings b
       JOIN price_list p ON b.price_id = p.id
@@ -901,6 +903,8 @@ exports.getReportsPage = async (req, res) => {
       total_sum: (Number(subFinance.total_sum) + Number(bookingFinance.total_sum)).toFixed(2),
       cash_sum: Number(subFinance.cash_sum).toFixed(2),
       card_sum: Number(subFinance.card_sum).toFixed(2),
+      trainings_desk_sum: Number(bookingFinance.desk_sum).toFixed(2),
+      trainings_balance_sum: Number(bookingFinance.balance_sum).toFixed(2),
       sales_sum: Number(subFinance.total_sum).toFixed(2),
       trainings_sum: Number(bookingFinance.total_sum).toFixed(2),
       total_count: Number(subFinance.total_count) + Number(bookingFinance.total_count)
